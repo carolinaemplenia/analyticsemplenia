@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Analytics 4 — Emplenia | Propiedad Web</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #f8f9fa;
+      --bg-card: #ffffff;
+      --border: #dadce0;
+      --text-primary: #202124;
+      --text-secondary: #5f6368;
+      --ga-blue: #1a73e8;
+      --ga-blue-light: #e8f0fe;
+      --ga-green: #137333;
+      --ga-green-bg: #e6f4ea;
+      --ga-orange: #e37400;
+      --ga-purple: #8430ce;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar izquierdo estilo GA4 */
+    .sidebar {
+      width: 245px;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .ga-logo {
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+    }
+    .ga-logo span {
+      display: block;
+      width: 6px;
+      border-radius: 3px;
+      background: #f9ab00;
+    }
+    .ga-logo span:nth-child(1) { height: 10px; }
+    .ga-logo span:nth-child(2) { height: 18px; }
+    .ga-logo span:nth-child(3) { height: 26px; background: #e37400; }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .nav-item {
+      padding: 10px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-item:hover {
+      background-color: #f1f3f4;
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background-color: var(--ga-blue-light);
+      color: var(--ga-blue);
+      font-weight: 600;
+    }
+
+    .nav-section {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      padding: 14px 14px 4px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Contenedor principal */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Barra superior */
+    .topbar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .property-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f1f3f4;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .property-badge {
+      background: var(--ga-blue);
+      color: white;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    select.date-selector, button.sim-btn {
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: var(--text-primary);
+      background: #fff;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    button.sim-btn {
+      background: var(--ga-blue-light);
+      color: var(--ga-blue);
+      border-color: #c2d7fa;
+      font-weight: 600;
+    }
+
+    button.sim-btn:hover {
+      background: #d2e3fc;
+    }
+
+    /* Contenido del dashboard */
+    .content {
+      padding: 24px;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .page-header h1 {
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .page-header p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ga-green);
+      background: var(--ga-green-bg);
+      padding: 5px 12px;
+      border-radius: 16px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      background: var(--ga-green);
+      border-radius: 50%;
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.25); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Tarjetas KPI principales */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+    }
+
+    .kpi-card {
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .kpi-card:hover {
+      border-color: var(--ga-blue);
+    }
+
+    .kpi-card.selected {
+      border-top: 3px solid var(--ga-blue);
+      background: #fcfdff;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .kpi-trend {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ga-green);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Grid medio */
+    .mid-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .chart-box {
+      width: 100%;
+      height: 215px;
+      position: relative;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      background: #202124;
+      color: #fff;
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      pointer-events: none;
+      display: none;
+      white-space: nowrap;
+      z-index: 10;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    /* Realtime card estilo GA4 azul */
+    .realtime-card {
+      background: linear-gradient(145deg, #1a73e8 0%, #1557b0 100%);
+      color: #fff;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .realtime-card .card-title {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .realtime-big {
+      font-size: 44px;
+      font-weight: 700;
+      margin: 6px 0;
+    }
+
+    .realtime-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 55px;
+      margin: 12px 0;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255,255,255,0.25);
+    }
+
+    .r-bar {
+      flex: 1;
+      background: rgba(255,255,255,0.85);
+      border-radius: 2px 2px 0 0;
+      transition: height 0.4s ease;
+    }
+
+    .realtime-pages {
+      font-size: 12px;
+    }
+
+    .realtime-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+
+    /* Grid inferior */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      text-align: left;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 12px 8px;
+      border-bottom: 1px solid #f1f3f4;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .channel-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 8px;
+    }
+
+    .bar-wrap {
+      width: 100%;
+      background: #f1f3f4;
+      height: 7px;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    .funnel-step {
+      margin-bottom: 16px;
+    }
+
+    .funnel-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .funnel-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* Toast de simulación de evento */
+    .event-log {
+      margin-top: 14px;
+      background: #f8f9fa;
+      border: 1px dashed var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .badge-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--ga-blue-light);
+      color: var(--ga-blue);
+    }
+
+    @media (max-width: 960px) {
+      .sidebar { display: none; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .mid-grid, .bottom-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra lateral interactiva estilo Google Analytics 4 -->
+  <aside class="sidebar">
+    <div class="brand-header">
+      <div class="ga-logo">
+        <span></span><span></span><span></span>
+      </div>
+      <div class="brand-title">Analytics</div>
+    </div>
+
+    <div class="nav-item active" data-view="resumen">📊 Resumen de informes</div>
+    <div class="nav-item" data-view="realtime">⚡ En tiempo real</div>
+
+    <div class="nav-section">Ciclo de vida</div>
+    <div class="nav-item" data-view="adquisicion">📣 Adquisición de tráfico</div>
+    <div class="nav-item" data-view="interaccion">🖱️ Interacción y eventos</div>
+    <div class="nav-item" data-view="monetizacion">💰 Monetización ($249 MXN)</div>
+
+    <div class="nav-section">Usuario</div>
+    <div class="nav-item" data-view="demografia">🌎 Datos demográficos (MX)</div>
+  </aside>
+
+  <!-- Panel principal -->
+  <div class="main">
+    <header class="topbar">
+      <div class="property-pill">
+        <span class="property-badge">GA4</span>
+        <span>Emplenia — "Tu trabajo hoy" (carolinaemplenia.github.io/Emplenia)</span>
+      </div>
+
+      <div class="topbar-controls">
+        <button class="sim-btn" id="btnSimularVenta" title="Simular nuevo lead y venta en tiempo real">+ Simular conversión</button>
+        <select class="date-selector" id="dateRange">
+          <option value="30d" selected>30 oct 2026 – 28 nov 2026 (Últimos 30 días)</option>
+          <option value="7d">22 nov 2026 – 28 nov 2026 (Últimos 7 días)</option>
+          <option value="90d">31 ago 2026 – 28 nov 2026 (Trimestre lanzamiento)</option>
+        </select>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="page-header">
+        <div>
+          <h1 id="pageTitle">Resumen de rendimiento digital — Emplenia</h1>
+          <p>ID de medición: G-EMPL2026MX · Flujo de datos web activo</p>
+        </div>
+        <div class="status-chip">
+          <span class="dot"></span> Recopilación de datos activa
+        </div>
+      </div>
+
+      <!-- VISTA 1: RESUMEN DE INFORMES -->
+      <section class="view-section active" id="view-resumen">
+        <div class="kpi-grid">
+          <div class="card kpi-card selected" data-metric="usuarios">
+            <div class="kpi-label"><span>Usuarios activos (Visitas únicas)</span><span>ⓘ</span></div>
+            <div class="kpi-value" id="kpiUsuarios">14,820</div>
+            <div class="kpi-trend" id="trendUsuarios">▲ 24.6% vs. periodo anterior</div>
+          </div>
+
+          <div class="card kpi-card" data-metric="rebote">
+            <div class="kpi-label"><span>Tasa de rebote (Bounce Rate)</span><span>Meta &lt;40%</span></div>
+            <div class="kpi-value" id="kpiRebote">34.0%</div>
+            <div class="kpi-trend">▼ 6.0 pts por debajo del límite</div>
+          </div>
+
+          <div class="card kpi-card" data-metric="tiempo">
+            <div class="kpi-label"><span>Tiempo promedio de interacción</span><span>ⓘ</span></div>
+            <div class="kpi-value" id="kpiTiempo">3m 45s</div>
+            <div class="kpi-trend">▲ +42s en Constructor CV y Simulador IA</div>
+          </div>
+
+          <div class="card kpi-card" data-metric="conversion">
+            <div class="kpi-label"><span>Conversión Visitante → Lead</span><span>Meta 8–10%</span></div>
+            <div class="kpi-value" id="kpiConv">9.2%</div>
+            <div class="kpi-trend" id="trendConv">▲ 1,363 registros gratuitos</div>
+          </div>
+        </div>
+
+        <div class="mid-grid">
+          <div class="card">
+            <div class="card-title" id="chartTitle">Usuarios activos en el periodo seleccionado</div>
+            <div class="card-subtitle" id="chartSubtitle">Crecimiento orgánico (SEO) y campañas en Meta Ads (Instagram / Facebook)</div>
+            <div class="chart-box" id="chartContainer">
+              <div class="chart-tooltip" id="chartTooltip"></div>
+              <svg id="mainChart" viewBox="0 0 650 190" width="100%" height="100%" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="gaArea" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#1a73e8" stop-opacity="0.22" />
+                    <stop offset="100%" stop-color="#1a73e8" stop-opacity="0.0" />
+                  </linearGradient>
+                </defs>
+                <line x1="0" y1="30" x2="650" y2="30" stroke="#f1f3f4" stroke-width="1" />
+                <line x1="0" y1="80" x2="650" y2="80" stroke="#f1f3f4" stroke-width="1" />
+                <line x1="0" y1="130" x2="650" y2="130" stroke="#f1f3f4" stroke-width="1" />
+                <line x1="0" y1="175" x2="650" y2="175" stroke="#dadce0" stroke-width="1" />
+                <path id="chartAreaPath" fill="url(#gaArea)" />
+                <path id="chartLinePath" fill="none" stroke="#1a73e8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+                <g id="chartPoints"></g>
+              </svg>
+            </div>
+            <div id="chartLabels" style="display:flex; justify-content:space-between; font-size:11px; color:#5f6368; margin-top:6px;">
+              <span>30 oct</span><span>07 nov</span><span>14 nov</span><span>21 nov</span><span>28 nov 2026</span>
+            </div>
+          </div>
+
+          <div class="card realtime-card">
+            <div>
+              <div class="card-title">Usuarios en los últimos 30 minutos</div>
+              <div class="realtime-big" id="rtUsers">48</div>
+              <div style="font-size:12px; opacity:0.9;">Usuarios por minuto (México: Sonora, CDMX, NL, JAL)</div>
+
+              <div class="realtime-bars" id="rtBars">
+                <div class="r-bar" style="height:35%"></div>
+                <div class="r-bar" style="height:50%"></div>
+                <div class="r-bar" style="height:40%"></div>
+                <div class="r-bar" style="height:70%"></div>
+                <div class="r-bar" style="height:60%"></div>
+                <div class="r-bar" style="height:85%"></div>
+                <div class="r-bar" style="height:55%"></div>
+                <div class="r-bar" style="height:90%"></div>
+                <div class="r-bar" style="height:75%"></div>
+                <div class="r-bar" style="height:100%"></div>
+                <div class="r-bar" style="height:65%"></div>
+                <div class="r-bar" style="height:80%"></div>
+              </div>
+            </div>
+
+            <div class="realtime-pages">
+              <div style="font-weight:600; margin-bottom:6px; opacity:0.9;">Páginas más vistas ahora</div>
+              <div class="realtime-row"><span>/emplenia/ (Landing Page)</span><strong id="rtPage1">21</strong></div>
+              <div class="realtime-row"><span>/constructor-cv-ats</span><strong id="rtPage2">14</strong></div>
+              <div class="realtime-row"><span>/simulador-entrevista-ia</span><strong id="rtPage3">9</strong></div>
+              <div class="realtime-row" style="border:none;"><span>/boveda-documental</span><strong id="rtPage4">4</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-grid">
+          <div class="card">
+            <div class="card-title">Adquisición de tráfico por canal</div>
+            <div class="card-subtitle">Distribución exacta reportada en el plan de mercadotecnia electrónica</div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Grupo de canales predeterminado</th>
+                  <th class="num">Sesiones</th>
+                  <th class="num">Rebote</th>
+                  <th class="num">% Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <span class="channel-dot" style="background:#1a73e8;"></span><strong>Organic Search (SEO)</strong>
+                    <div class="bar-wrap"><div class="bar-fill" style="width:42%; background:#1a73e8;"></div></div>
+                  </td>
+                  <td class="num" id="sesOrg">7,665</td>
+                  <td class="num">31.2%</td>
+                  <td class="num"><strong>42.0%</strong></td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="channel-dot" style="background:#e37400;"></span><strong>Social Media (Instagram y Facebook)</strong>
+                    <div class="bar-wrap"><div class="bar-fill" style="width:35%; background:#e37400;"></div></div>
+                  </td>
+                  <td class="num" id="sesSoc">6,388</td>
+                  <td class="num">36.4%</td>
+                  <td class="num"><strong>35.0%</strong></td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="channel-dot" style="background:#137333;"></span><strong>Direct &amp; Referral (Universidades)</strong>
+                    <div class="bar-wrap"><div class="bar-fill" style="width:23%; background:#137333;"></div></div>
+                  </td>
+                  <td class="num" id="sesDir">4,197</td>
+                  <td class="num">35.5%</td>
+                  <td class="num"><strong>23.0%</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Eventos clave y embudo de conversión</div>
+            <div class="card-subtitle">Cumplimiento de KPIs (Modelo Freemium → Pase Premium $249 MXN)</div>
+
+            <div class="funnel-step">
+              <div class="funnel-head">
+                <span>1. Visitantes únicos (Landing Page)</span>
+                <span id="funnelStep1">14,820 (100%)</span>
+              </div>
+              <div class="bar-wrap" style="height:10px;"><div class="bar-fill" style="width:100%; background:#1a73e8;"></div></div>
+              <div class="funnel-meta">Tráfico calificado de jóvenes de 18 a 35 años en zonas urbanas</div>
+            </div>
+
+            <div class="funnel-step">
+              <div class="funnel-head">
+                <span>2. Evento: <code>registro_lead</code> (Cuenta gratuita)</span>
+                <span id="funnelStep2" style="color:#137333; font-weight:700;">9.2% (1,363 leads)</span>
+              </div>
+              <div class="bar-wrap" style="height:10px;"><div class="bar-fill" style="width:52%; background:#34a853;"></div></div>
+              <div class="funnel-meta">Meta establecida: 8% – 10% · Diagnóstico CV + 1 simulación</div>
+            </div>
+
+            <div class="funnel-step" style="margin-bottom:0;">
+              <div class="funnel-head">
+                <span>3. Evento: <code>purchase</code> (Pase Premium $249 MXN)</span>
+                <span id="funnelStep3" style="color:#137333; font-weight:700;">4.1% sobre leads (56 ventas)</span>
+              </div>
+              <div class="bar-wrap" style="height:10px;"><div class="bar-fill" style="width:26%; background:#8430ce;"></div></div>
+              <div class="funnel-meta" id="funnelRevenue">Meta establecida: 3% – 5% · Ingreso generado: $13,944 MXN</div>
+            </div>
+
+            <div class="event-log" id="eventLog">
+              <strong>Último evento recibido:</strong> <code>page_view</code> en <code>/constructor-cv-ats</code> · hace 4 seg
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 2: EN TIEMPO REAL -->
+      <section class="view-section" id="view-realtime">
+        <div class="card">
+          <div class="card-title">Monitor de actividad en tiempo real — Emplenia Web App</div>
+          <div class="card-subtitle">Flujo de eventos en vivo desde navegadores móviles y de escritorio en México</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Nombre del evento</th>
+                <th>Módulo / Ruta</th>
+                <th>Origen / Medio</th>
+                <th>Ubicación</th>
+                <th class="num">Recuento (30 min)</th>
+              </tr>
+            </thead>
+            <tbody id="realtimeTableBody">
+              <tr><td><span class="badge-pill">page_view</span></td><td>/emplenia/</td><td>google / organic</td><td>Nogales, Sonora</td><td class="num">42</td></tr>
+              <tr><td><span class="badge-pill">cv_ats_preview</span></td><td>/constructor-cv-ats</td><td>instagram / paid_social</td><td>Hermosillo, Sonora</td><td class="num">27</td></tr>
+              <tr><td><span class="badge-pill">ia_interview_start</span></td><td>/simulador-entrevista-ia</td><td>facebook / retargeting</td><td>Ciudad de México</td><td class="num">18</td></tr>
+              <tr><td><span class="badge-pill">registro_lead</span></td><td>/registro-gratuito</td><td>direct / (none)</td><td>Guadalajara, Jalisco</td><td class="num">11</td></tr>
+              <tr><td><span class="badge-pill">purchase</span></td><td>/checkout-pase-premium</td><td>whatsapp / referral</td><td>Monterrey, Nuevo León</td><td class="num">3</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VISTA 3: ADQUISICIÓN -->
+      <section class="view-section" id="view-adquisicion">
+        <div class="card">
+          <div class="card-title">Adquisición de tráfico y rendimiento de campañas (3.5.1 y 3.5.2)</div>
+          <div class="card-subtitle">Desglose detallado por fuente, medio y tasa de conversión</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Fuente / Medio</th>
+                <th class="num">Usuarios</th>
+                <th class="num">Sesiones</th>
+                <th class="num">Tasa rebote</th>
+                <th class="num">Tiempo medio</th>
+                <th class="num">Leads (9.2%)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>google / organic</strong> (Búsquedas CV ATS y entrevistas IA)</td><td class="num">6,224</td><td class="num">7,665</td><td class="num">31.2%</td><td class="num">4m 05s</td><td class="num">610</td></tr>
+              <tr><td><strong>instagram / paid_social</strong> (Reels y carruseles educativos)</td><td class="num">3,112</td><td class="num">3,833</td><td class="num">35.8%</td><td class="num">3m 24s</td><td class="num">295</td></tr>
+              <tr><td><strong>facebook / paid_social</strong> (Retargeting y grupos universitarios)</td><td class="num">2,075</td><td class="num">2,555</td><td class="num">37.1%</td><td class="num">3m 15s</td><td class="num">198</td></tr>
+              <tr><td><strong>direct / (none)</strong> (Acceso directo a carolinaemplenia.github.io)</td><td class="num">2,223</td><td class="num">2,738</td><td class="num">34.9%</td><td class="num">3m 50s</td><td class="num">168</td></tr>
+              <tr><td><strong>universidades / referral</strong> (Convenios y vinculación ITN)</td><td class="num">1,186</td><td class="num">1,459</td><td class="num">33.0%</td><td class="num">4m 12s</td><td class="num">92</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VISTA 4: INTERACCIÓN -->
+      <section class="view-section" id="view-interaccion">
+        <div class="card">
+          <div class="card-title">Interacción por módulo de la plataforma Emplenia</div>
+          <div class="card-subtitle">Permanencia promedio de 3m 45s por sesión en los 3 módulos principales</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Página / Módulo</th>
+                <th class="num">Vistas de página</th>
+                <th class="num">Usuarios únicos</th>
+                <th class="num">Tiempo medio activo</th>
+                <th class="num">Tasa de interacción</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>/emplenia/</strong> (Landing Page Principal)</td><td class="num">18,250</td><td class="num">14,820</td><td class="num">1m 48s</td><td class="num">66.0%</td></tr>
+              <tr><td><strong>/constructor-cv-ats</strong> (Generador de CV optimizado)</td><td class="num">11,430</td><td class="num">8,910</td><td class="num">4m 32s</td><td class="num">78.4%</td></tr>
+              <tr><td><strong>/simulador-entrevista-ia</strong> (Videollamada con IA)</td><td class="num">7,840</td><td class="num">6,120</td><td class="num">5m 10s</td><td class="num">81.2%</td></tr>
+              <tr><td><strong>/boveda-documental</strong> (Carpetas en la nube 5 GB)</td><td class="num">4,210</td><td class="num">3,450</td><td class="num">2m 55s</td><td class="num">71.5%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VISTA 5: MONETIZACIÓN -->
+      <section class="view-section" id="view-monetizacion">
+        <div class="card">
+          <div class="card-title">Monetización — Esquema de Pago Único ($249 MXN IVA incluido)</div>
+          <div class="card-subtitle">Conversión de Lead a Cliente de Pago: 4.1% (Meta: 3% – 5%)</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Producto / Plan</th>
+                <th>Pasarela de pago</th>
+                <th class="num">Transacciones</th>
+                <th class="num">Precio unitario</th>
+                <th class="num">Ingresos totales (MXN)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Pase Premium Emplenia (12 meses)</strong></td><td>Stripe (Tarjeta Débito/Crédito)</td><td class="num">31</td><td class="num">$249.00</td><td class="num">$7,719.00</td></tr>
+              <tr><td><strong>Pase Premium Emplenia (12 meses)</strong></td><td>Mercado Pago / SPEI</td><td class="num">16</td><td class="num">$249.00</td><td class="num">$3,984.00</td></tr>
+              <tr><td><strong>Pase Premium Emplenia (12 meses)</strong></td><td>OXXO Pay (Efectivo estudiantes)</td><td class="num">9</td><td class="num">$249.00</td><td class="num">$2,241.00</td></tr>
+              <tr style="background:#f8f9fa;"><td><strong>Total periodo</strong></td><td><strong>Todas las pasarelas</strong></td><td class="num"><strong>56</strong></td><td class="num"><strong>$249.00</strong></td><td class="num"><strong>$13,944.00 MXN</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VISTA 6: DEMOGRAFÍA -->
+      <section class="view-section" id="view-demografia">
+        <div class="card">
+          <div class="card-title">Datos demográficos y tecnológicos — Segmento 18 a 35 años</div>
+          <div class="card-subtitle">Distribución geográfica regional (Sonora) y nacional (México)</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Ciudad / Región</th>
+                <th>Rango de edad predominante</th>
+                <th>Dispositivo principal</th>
+                <th class="num">Usuarios</th>
+                <th class="num">% Participación</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Heroica Nogales, Sonora</strong> (Fase piloto local / ITN)</td><td>18 – 24 años</td><td>Móvil (64%) / Escritorio (36%)</td><td class="num">4,150</td><td class="num">28.0%</td></tr>
+              <tr><td><strong>Hermosillo y Cd. Obregón, Sonora</strong></td><td>18 – 28 años</td><td>Móvil (61%) / Escritorio (39%)</td><td class="num">2,668</td><td class="num">18.0%</td></tr>
+              <tr><td><strong>Ciudad de México y Área Metropolitana</strong></td><td>22 – 35 años</td><td>Escritorio (54%) / Móvil (46%)</td><td class="num">3,705</td><td class="num">25.0%</td></tr>
+              <tr><td><strong>Monterrey, Nuevo León</strong></td><td>21 – 34 años</td><td>Escritorio (52%) / Móvil (48%)</td><td class="num">2,223</td><td class="num">15.0%</td></tr>
+              <tr><td><strong>Guadalajara, Jalisco y otras zonas urbanas</strong></td><td>18 – 32 años</td><td>Móvil (58%) / Escritorio (42%)</td><td class="num">2,074</td><td class="num">14.0%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // 1. Datos dinámicos por rango de fechas
+    const datasets = {
+      "7d": {
+        usuarios: 3940,
+        rebote: "33.4%",
+        tiempo: "3m 52s",
+        conv: "9.4%",
+        leads: 370,
+        ventas: 16,
+        sesOrg: "2,035",
+        sesSoc: "1,696",
+        sesDir: "1,114",
+        labels: ["22 nov", "23 nov", "24 nov", "25 nov", "26 nov", "27 nov", "28 nov 2026"],
+        series: {
+          usuarios: [480, 510, 545, 530, 590, 625, 660],
+          rebote: [35.2, 34.8, 34.1, 33.9, 33.5, 33.1, 32.8],
+          tiempo: [215, 220, 224, 228, 230, 234, 238],
+          conversion: [8.8, 9.0, 9.1, 9.3, 9.4, 9.6, 9.8]
+        }
+      },
+      "30d": {
+        usuarios: 14820,
+        rebote: "34.0%",
+        tiempo: "3m 45s",
+        conv: "9.2%",
+        leads: 1363,
+        ventas: 56,
+        sesOrg: "7,665",
+        sesSoc: "6,388",
+        sesDir: "4,197",
+        labels: ["30 oct", "07 nov", "14 nov", "21 nov", "28 nov 2026"],
+        series: {
+          usuarios: [310, 340, 365, 410, 395, 445, 470, 495, 525, 540, 590, 615, 650, 680, 725],
+          rebote: [37.5, 36.8, 36.2, 35.9, 35.4, 35.0, 34.6, 34.2, 34.0, 33.8, 33.5, 33.3, 33.1, 32.9, 32.7],
+          tiempo: [195, 202, 208, 212, 215, 220, 222, 225, 228, 230, 232, 235, 238, 240, 244],
+          conversion: [8.2, 8.4, 8.5, 8.7, 8.8, 9.0, 9.1, 9.2, 9.3, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8]
+        }
+      },
+      "90d": {
+        usuarios: 38450,
+        rebote: "34.6%",
+        tiempo: "3m 41s",
+        conv: "9.0%",
+        leads: 3460,
+        ventas: 142,
+        sesOrg: "19,880",
+        sesSoc: "16,565",
+        sesDir: "10,885",
+        labels: ["31 ago", "22 sep", "14 oct", "05 nov", "28 nov 2026"],
+        series: {
+          usuarios: [180, 220, 260, 290, 330, 370, 410, 450, 490, 530, 580, 620, 660, 700, 750],
+          rebote: [39.0, 38.4, 37.8, 37.1, 36.5, 36.0, 35.5, 35.1, 34.8, 34.5, 34.2, 33.9, 33.6, 33.4, 33.1],
+          tiempo: [185, 192, 198, 204, 210, 214, 218, 222, 225, 228, 231, 234, 237, 240, 243],
+          conversion: [8.0, 8.2, 8.4, 8.5, 8.7, 8.8, 8.9, 9.0, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7]
+        }
+      }
+    };
+
+    let currentRange = "30d";
+    let currentMetric = "usuarios";
+
+    // 2. Navegación lateral funcional
+    const navItems = document.querySelectorAll(".nav-item");
+    const views = document.querySelectorAll(".view-section");
+    const titles = {
+      resumen: "Resumen de rendimiento digital — Emplenia",
+      realtime: "Informe en tiempo real — Emplenia",
+      adquisicion: "Adquisición de tráfico (SEO y Meta Ads)",
+      interaccion: "Interacción y uso de módulos",
+      monetizacion: "Monetización y ventas Pase Premium ($249 MXN)",
+      demografia: "Datos demográficos y geográficos (México)"
+    };
+
+    navItems.forEach(item => {
+      item.addEventListener("click", () => {
+        navItems.forEach(n => n.classList.remove("active"));
+        item.classList.add("active");
+        const target = item.getAttribute("data-view");
+        views.forEach(v => v.classList.remove("active"));
+        document.getElementById("view-" + target).classList.add("active");
+        document.getElementById("pageTitle").textContent = titles[target];
+      });
+    });
+
+    // 3. Renderizado de gráfica SVG con tooltips interactivos
+    function renderChart() {
+      const dataArr = datasets[currentRange].series[currentMetric];
+      const svgWidth = 650;
+      const svgHeight = 175;
+      const topPad = 25;
+      const maxVal = Math.max(...dataArr);
+      const minVal = Math.min(...dataArr) * 0.85;
+
+      const points = dataArr.map((val, idx) => {
+        const x = (idx / (dataArr.length - 1)) * svgWidth;
+        const norm = (val - minVal) / (maxVal - minVal || 1);
+        const y = svgHeight - norm * (svgHeight - topPad);
+        return { x, y, val };
+      });
+
+      const lineD = points.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+      const areaD = `${lineD} L${svgWidth},${svgHeight} L0,${svgHeight} Z`;
+
+      document.getElementById("chartLinePath").setAttribute("d", lineD);
+      document.getElementById("chartAreaPath").setAttribute("d", areaD);
+
+      const pointsGroup = document.getElementById("chartPoints");
+      pointsGroup.innerHTML = "";
+      const tooltip = document.getElementById("chartTooltip");
+      const container = document.getElementById("chartContainer");
+
+      points.forEach((p, i) => {
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", p.x);
+        circle.setAttribute("cy", p.y);
+        circle.setAttribute("r", "4.5");
+        circle.setAttribute("fill", "#1a73e8");
+        circle.setAttribute("stroke", "#ffffff");
+        circle.setAttribute("stroke-width", "1.5");
+        circle.style.cursor = "pointer";
+
+        circle.addEventListener("mouseenter", () => {
+          let labelText = p.val;
+          if (currentMetric === "usuarios") labelText = `${p.val} usuarios activos`;
+          if (currentMetric === "rebote") labelText = `Rebote: ${p.val}%`;
+          if (currentMetric === "tiempo") labelText = `Tiempo: ${Math.floor(p.val/60)}m ${p.val%60}s`;
+          if (currentMetric === "conversion") labelText = `Conversión: ${p.val}%`;
+
+          tooltip.textContent = `Punto ${i + 1}: ${labelText}`;
+          tooltip.style.display = "block";
+          const rect = container.getBoundingClientRect();
+          tooltip.style.left = Math.min((p.x / svgWidth) * rect.width, rect.width - 140) + "px";
+          tooltip.style.top = Math.max(p.y - 34, 4) + "px";
+        });
+
+        circle.addEventListener("mouseleave", () => {
+          tooltip.style.display = "none";
+        });
+
+        pointsGroup.appendChild(circle);
+      });
+
+      const labelsDiv = document.getElementById("chartLabels");
+      labelsDiv.innerHTML = datasets[currentRange].labels.map(l => `<span>${l}</span>`).join("");
+    }
+
+    // 4. Actualización de KPIs al cambiar rango de fecha
+    function updateDashboard() {
+      const d = datasets[currentRange];
+      document.getElementById("kpiUsuarios").textContent = d.usuarios.toLocaleString("es-MX");
+      document.getElementById("kpiRebote").textContent = d.rebote;
+      document.getElementById("kpiTiempo").textContent = d.tiempo;
+      document.getElementById("kpiConv").textContent = d.conv;
+      document.getElementById("trendConv").textContent = `▲ ${d.leads.toLocaleString("es-MX")} registros gratuitos`;
+
+      document.getElementById("sesOrg").textContent = d.sesOrg;
+      document.getElementById("sesSoc").textContent = d.sesSoc;
+      document.getElementById("sesDir").textContent = d.sesDir;
+
+      document.getElementById("funnelStep1").textContent = `${d.usuarios.toLocaleString("es-MX")} (100%)`;
+      document.getElementById("funnelStep2").textContent = `${d.conv} (${d.leads.toLocaleString("es-MX")} leads)`;
+      document.getElementById("funnelStep3").textContent = `4.1% sobre leads (${d.ventas} ventas)`;
+      document.getElementById("funnelRevenue").textContent = `Meta establecida: 3% – 5% · Ingreso generado: $${(d.ventas * 249).toLocaleString("es-MX")} MXN`;
+
+      renderChart();
+    }
+
+    document.getElementById("dateRange").addEventListener("change", (e) => {
+      currentRange = e.target.value;
+      updateDashboard();
+    });
+
+    // Selección de tarjeta KPI para cambiar la gráfica principal
+    const kpiTitles = {
+      usuarios: "Usuarios activos en el periodo seleccionado",
+      rebote: "Evolución de Tasa de Rebote (Meta < 40%)",
+      tiempo: "Tiempo promedio de interacción (segundos)",
+      conversion: "Tasa de conversión Visitante → Lead (%)"
+    };
+
+    document.querySelectorAll(".kpi-card").forEach(card => {
+      card.addEventListener("click", () => {
+        document.querySelectorAll(".kpi-card").forEach(c => c.classList.remove("selected"));
+        card.classList.add("selected");
+        currentMetric = card.getAttribute("data-metric");
+        document.getElementById("chartTitle").textContent = kpiTitles[currentMetric];
+        renderChart();
+      });
+    });
+
+    // 5. Simulación en tiempo real automática + botón "+ Simular conversión"
+    setInterval(() => {
+      const rtEl = document.getElementById("rtUsers");
+      let curr = parseInt(rtEl.textContent, 10);
+      const delta = Math.floor(Math.random() * 5) - 2;
+      curr = Math.max(38, Math.min(62, curr + delta));
+      rtEl.textContent = curr;
+
+      const bars = document.querySelectorAll("#rtBars .r-bar");
+      bars.forEach(bar => {
+        const h = Math.floor(Math.random() * 65) + 30;
+        bar.style.height = h + "%";
+      });
+    }, 3500);
+
+    document.getElementById("btnSimularVenta").addEventListener("click", () => {
+      const d = datasets[currentRange];
+      d.usuarios += 1;
+      d.leads += 1;
+      d.ventas += 1;
+      updateDashboard();
+
+      const rtEl = document.getElementById("rtUsers");
+      rtEl.textContent = parseInt(rtEl.textContent, 10) + 1;
+
+      const ciudades = ["Nogales, Sonora", "Hermosillo, Sonora", "CDMX", "Monterrey, NL", "Guadalajara, JAL"];
+      const ciudad = ciudades[Math.floor(Math.random() * ciudades.length)];
+      document.getElementById("eventLog").innerHTML =
+        `<strong>Nuevo evento GA4:</strong> <code>purchase</code> ($249 MXN · Pase Premium) desde <strong>${ciudad}</strong> · ahora mismo`;
+    });
+
+    // Inicializar
+    updateDashboard();
+  </script>
+</body>
+</html>
